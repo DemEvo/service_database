@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from pydantic import Field
@@ -10,7 +11,6 @@ class Settings(BaseSettings):
     db_url: str = Field(default="sqlite:///data/metaproject.db", validation_alias="DB_URL")
     app_host: str = Field(default="127.0.0.1", validation_alias="APP_HOST")
     app_port: int = Field(default=8000, validation_alias="APP_PORT")
-    api_token: str | None = Field(default=None, validation_alias="API_TOKEN")
     admin_username: str = Field(default="admin", validation_alias="ADMIN_USERNAME")
     admin_password: str = Field(default="admin", validation_alias="ADMIN_PASSWORD")
     admin_secret_key: str = Field(
@@ -27,6 +27,11 @@ class Settings(BaseSettings):
         case_sensitive=False,
         populate_by_name=True,
     )
+
+    @property
+    def api_token(self) -> str | None:
+        """Secret: read only from the real process environment, not from .env."""
+        return os.getenv("API_TOKEN")
 
 
 @lru_cache

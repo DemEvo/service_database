@@ -4,11 +4,10 @@ run:
 	uvicorn app.main:app --reload --host $${APP_HOST:-127.0.0.1} --port $${APP_PORT:-8000}
 
 test:
-	pytest
+	python -m pytest
 
 migrate:
 	alembic upgrade head
 
 revision:
 	alembic revision --autogenerate -m "$${msg:-schema change}"
-

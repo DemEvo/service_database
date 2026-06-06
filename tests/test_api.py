@@ -14,11 +14,25 @@ from app.main import create_app
 AUTH = {"X-API-Token": "secret"}
 
 
+def test_api_token_ignores_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("API_TOKEN", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("API_TOKEN=from-file\nAPP_PORT=9001\n", encoding="utf-8")
+
+    settings = Settings(_env_file=env_file)
+
+    assert settings.app_port == 9001
+    assert settings.api_token is None
+
+    monkeypatch.setenv("API_TOKEN", "from-env")
+    assert settings.api_token == "from-env"
+
+
 @pytest.fixture
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("API_TOKEN", "secret")
     settings = Settings(
         DB_URL=f"sqlite:///{tmp_path / 'test.db'}",
-        API_TOKEN="secret",
         ADMIN_USERNAME="admin",
         ADMIN_PASSWORD="admin",
         ADMIN_SECRET_KEY="test-secret",
